@@ -1,5 +1,5 @@
 # Gridstore
-# Author: nuzhee   |  URL: 
+# Author: Nurzhigit A
 Gridstore is an online store for PC components. Customers can search by name, category, or specifications and filter by price and availability. Site has the PC Builder which checks whether the selected parts work together and makes your building session more comfortable.
 
 ## Setup
