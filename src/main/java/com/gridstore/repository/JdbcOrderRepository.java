@@ -23,19 +23,38 @@ public class JdbcOrderRepository implements OrderRepository {
 
     @Override
     public List<OrderData> findAll() {
-        String sql = "SELECT o.id, o.created_at, o.status, SUM(i.unit_price * i.quantity) AS total FROM public.orders o JOIN public.order_items i ON i.order_id = o.id GROUP BY o.id ORDER BY o.id DESC";
+        String sql = """
+                SELECT o.id, o.created_at, o.status, SUM(i.unit_price * i.quantity) AS total
+                FROM public.orders o
+                JOIN public.order_items i ON i.order_id = o.id
+                GROUP BY o.id
+                ORDER BY o.id DESC
+                """;
         return jdbcTemplate.query(sql, new BeanPropertyRowMapper<>(OrderData.class));
     }
 
     @Override
     public List<OrderData> findByCustomer(String username) {
-        String sql = "SELECT o.id, o.created_at, o.status, SUM(i.unit_price * i.quantity) AS total FROM public.orders o JOIN public.order_items i ON i.order_id = o.id WHERE o.customer_username = ? GROUP BY o.id ORDER BY o.id DESC";
+        String sql = """
+                SELECT o.id, o.created_at, o.status, SUM(i.unit_price * i.quantity) AS total
+                FROM public.orders o
+                JOIN public.order_items i ON i.order_id = o.id
+                WHERE o.customer_username = ?
+                GROUP BY o.id
+                ORDER BY o.id DESC
+                """;
         return jdbcTemplate.query(sql, new BeanPropertyRowMapper<>(OrderData.class), username);
     }
 
     @Override
     public Order findById(int id) {
-        String sql = "SELECT o.created_at, i.product_id, i.product_name, i.unit_price, i.quantity FROM public.orders o JOIN public.order_items i ON i.order_id = o.id WHERE o.id = ? ORDER BY i.product_id";
+        String sql = """
+                SELECT o.created_at, i.product_id, i.product_name, i.unit_price, i.quantity
+                FROM public.orders o
+                JOIN public.order_items i ON i.order_id = o.id
+                WHERE o.id = ?
+                ORDER BY i.product_id
+                """;
         return jdbcTemplate.query(sql, rows -> {
             if (!rows.next()) {
                 return null;
@@ -62,13 +81,22 @@ public class JdbcOrderRepository implements OrderRepository {
 
     @Override
     public boolean insert(UUID checkoutKey, String username) {
-        String sql = "INSERT INTO public.orders (checkout_key, customer_username) VALUES (?, ?) ON CONFLICT (checkout_key) DO NOTHING";
+        String sql = """
+                INSERT INTO public.orders (checkout_key, customer_username)
+                VALUES (?, ?)
+                ON CONFLICT (checkout_key) DO NOTHING
+                """;
         return jdbcTemplate.update(sql, checkoutKey, username) == 1;
     }
 
     @Override
     public Integer findIdByCheckoutKey(UUID checkoutKey, String username) {
-        String sql = "SELECT id FROM public.orders WHERE checkout_key = ? AND customer_username IS NOT DISTINCT FROM ?";
+        String sql = """
+                SELECT id
+                FROM public.orders
+                WHERE checkout_key = ?
+                  AND customer_username IS NOT DISTINCT FROM ?
+                """;
         List<Integer> ids = jdbcTemplate.queryForList(sql, Integer.class, checkoutKey, username);
         if (ids.isEmpty()) {
             return null;
@@ -78,7 +106,10 @@ public class JdbcOrderRepository implements OrderRepository {
 
     @Override
     public void insertItem(int orderId, OrderItem item) {
-        String sql = "INSERT INTO public.order_items (order_id, product_id, product_name, unit_price, quantity) VALUES (?, ?, ?, ?, ?)";
+        String sql = """
+                INSERT INTO public.order_items (order_id, product_id, product_name, unit_price, quantity)
+                VALUES (?, ?, ?, ?, ?)
+                """;
         jdbcTemplate.update(sql, orderId, item.getProductId(), item.getProductName(), item.getUnitPrice(),
                 item.getQuantity());
     }

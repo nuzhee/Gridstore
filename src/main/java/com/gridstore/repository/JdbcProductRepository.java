@@ -44,7 +44,12 @@ public class JdbcProductRepository implements ProductRepository {
             return jdbcTemplate.query(sql, this::readProduct);
         }
 
-        String sql = "SELECT * FROM public.product_catalog WHERE category_code = ? ORDER BY category_code, brand, model, id";
+        String sql = """
+                SELECT *
+                FROM public.product_catalog
+                WHERE category_code = ?
+                ORDER BY category_code, brand, model, id
+                """;
         return jdbcTemplate.query(sql, this::readProduct, category.name());
     }
 
@@ -80,7 +85,11 @@ public class JdbcProductRepository implements ProductRepository {
     @Override
     @Transactional(propagation = Propagation.NESTED)
     public int insert(Product product) {
-        String sql = "INSERT INTO public.products (category_code, brand, model, price, stock) VALUES (?, ?, ?, ?, ?) RETURNING id";
+        String sql = """
+                INSERT INTO public.products (category_code, brand, model, price, stock)
+                VALUES (?, ?, ?, ?, ?)
+                RETURNING id
+                """;
         int id = jdbcTemplate.queryForObject(sql, Integer.class, product.getCategory().name(),
                 product.getBrand(), product.getModel(), product.getPrice(), product.getStock());
         insertSpecifications(id, product);
@@ -100,7 +109,16 @@ public class JdbcProductRepository implements ProductRepository {
         Category previousCategory = Category.valueOf(categories.getFirst());
         deleteSpecifications(id, previousCategory);
 
-        String sql = "UPDATE public.products SET category_code = ?, brand = ?, model = ?, price = ?, stock = ?, revision = revision + 1 WHERE id = ?";
+        String sql = """
+                UPDATE public.products
+                SET category_code = ?,
+                    brand = ?,
+                    model = ?,
+                    price = ?,
+                    stock = ?,
+                    revision = revision + 1
+                WHERE id = ?
+                """;
         jdbcTemplate.update(sql, product.getCategory().name(), product.getBrand(), product.getModel(),
                 product.getPrice(), product.getStock(), id);
         insertSpecifications(id, product);
@@ -164,8 +182,9 @@ public class JdbcProductRepository implements ProductRepository {
                     formFactor = motherboard.getFormFactor().name();
                 }
                 String sql = """
-                        INSERT INTO public.motherboards
-                        (product_id, socket, memory_type, form_factor, memory_slots, max_memory_gb, storage_connections)
+                        INSERT INTO public.motherboards (
+                            product_id, socket, memory_type, form_factor, memory_slots, max_memory_gb, storage_connections
+                        )
                         VALUES (?, ?, ?, ?, ?, ?, ?)
                         """;
                 jdbcTemplate.update(sql, id, motherboard.getSocket(), motherboard.getMemoryType(), formFactor,
@@ -174,21 +193,35 @@ public class JdbcProductRepository implements ProductRepository {
             }
             case RAM: {
                 MemoryKit memory = (MemoryKit) product;
-                String sql = "INSERT INTO public.memory_kits (product_id, memory_type, capacity_gb, module_count, rated_speed) VALUES (?, ?, ?, ?, ?)";
+                String sql = """
+                        INSERT INTO public.memory_kits (product_id, memory_type, capacity_gb, module_count, rated_speed)
+                        VALUES (?, ?, ?, ?, ?)
+                        """;
                 jdbcTemplate.update(sql, id, memory.getMemoryType(), memory.getCapacityGb(), memory.getModuleCount(),
                         memory.getRatedSpeed());
                 break;
             }
             case GPU: {
                 GraphicsCard card = (GraphicsCard) product;
-                String sql = "INSERT INTO public.graphics_cards (product_id, video_memory_gb, length_mm, recommended_psu_watts, eight_pin_connectors, sixteen_pin_connectors) VALUES (?, ?, ?, ?, ?, ?)";
+                String sql = """
+                        INSERT INTO public.graphics_cards (
+                            product_id, video_memory_gb, length_mm, recommended_psu_watts,
+                            eight_pin_connectors, sixteen_pin_connectors
+                        )
+                        VALUES (?, ?, ?, ?, ?, ?)
+                        """;
                 jdbcTemplate.update(sql, id, card.getVideoMemoryGb(), card.getLengthMm(), card.getRecommendedPsuWatts(),
                         card.getEightPinConnectors(), card.getSixteenPinConnectors());
                 break;
             }
             case PSU: {
                 PowerSupply power = (PowerSupply) product;
-                String sql = "INSERT INTO public.power_supplies (product_id, watts, form_factor, eight_pin_connectors, sixteen_pin_connectors) VALUES (?, ?, ?, ?, ?)";
+                String sql = """
+                        INSERT INTO public.power_supplies (
+                            product_id, watts, form_factor, eight_pin_connectors, sixteen_pin_connectors
+                        )
+                        VALUES (?, ?, ?, ?, ?)
+                        """;
                 jdbcTemplate.update(sql, id, power.getWatts(), power.getFormFactor(), power.getEightPinConnectors(),
                         power.getSixteenPinConnectors());
                 break;
@@ -200,8 +233,10 @@ public class JdbcProductRepository implements ProductRepository {
                     formFactors.add(formFactor.name());
                 }
                 String sql = """
-                        INSERT INTO public.pc_cases
-                        (product_id, board_form_factors, psu_form_factor, max_gpu_length_mm, max_cooler_height_mm, drive_bays)
+                        INSERT INTO public.pc_cases (
+                            product_id, board_form_factors, psu_form_factor, max_gpu_length_mm,
+                            max_cooler_height_mm, drive_bays
+                        )
                         VALUES (?, ?, ?, ?, ?, ?)
                         """;
                 jdbcTemplate.update(sql, id, new SqlArrayValue("text", formFactors.toArray()), pcCase.getPsuFormFactor(),
@@ -216,7 +251,10 @@ public class JdbcProductRepository implements ProductRepository {
             }
             case STORAGE: {
                 StorageDrive drive = (StorageDrive) product;
-                String sql = "INSERT INTO public.storage_drives (product_id, drive_type, capacity_gb, interface_type, form_factor) VALUES (?, ?, ?, ?, ?)";
+                String sql = """
+                        INSERT INTO public.storage_drives (product_id, drive_type, capacity_gb, interface_type, form_factor)
+                        VALUES (?, ?, ?, ?, ?)
+                        """;
                 jdbcTemplate.update(sql, id, drive.getDriveType(), drive.getCapacityGb(), drive.getInterfaceType(),
                         drive.getFormFactor());
                 break;
