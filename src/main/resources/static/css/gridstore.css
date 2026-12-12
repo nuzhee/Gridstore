@@ -48,6 +48,11 @@ h1 {
     line-height: 1.2;
 }
 
+.catalog-title {
+    font-family: var(--brand-font);
+    font-weight: 400;
+}
+
 h2 {
     font-size: 1.125rem;
     line-height: 1.35;

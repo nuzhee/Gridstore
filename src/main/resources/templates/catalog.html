@@ -4,7 +4,7 @@
 <body>
 <header th:replace="~{fragments/layout :: header(${signedIn}, ${customer})}"></header>
 <main class="container page stack">
-    <h1>PC Components</h1>
+    <h1 class="catalog-title">Hardware</h1>
     <p class="notice status-error" th:if="${error}" th:text="${error}" role="alert"></p>
     <p class="notice status-success" th:if="${success}" th:text="${success}" role="status"></p>
 
