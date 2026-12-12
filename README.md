@@ -70,12 +70,3 @@ At startup, Gridstore creates an account only if its password is set
 | POST | `/admin/products/{id}/price` | Update the price |
 | POST | `/admin/products/{id}/delete` | Delete a product |
 
-## Tests
-
-```sh
-mvn test
-```
-
-Unit tests run without a database. The integration test requires an empty PostgreSQL database named `gridstore_test` on `127.0.0.1`, owned by the `gridstore_test` user. Set `GRIDSTORE_TEST_PASSWORD` before running the tests. Set `GRIDSTORE_TEST_PORT` if PostgreSQL uses a port other than `5432`.
-
-Maven skips the integration test if the password is unset. Use a fresh database for each run because the test leaves its tables and data in place.
