@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle}">Gridstore</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&amp;family=Jersey+25&amp;family=JetBrains+Mono&amp;display=swap">
+    <link rel="stylesheet" th:href="@{/css/gridstore.css}">
+</head>
+<body>
+<header class="site-header" th:fragment="header(signedIn, customer)">
+    <div class="container header-content" th:with="showNavigation=${signedIn or filter != null}">
+        <a class="brand" th:href="@{/catalog}"><span class="brand-mark" aria-hidden="true"></span>Gridstore</a>
+        <form class="header-search" th:if="${showNavigation}" th:action="@{/catalog}" method="get" role="search">
+            <button class="search-submit" type="submit" aria-label="Search the catalog">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="10.5" cy="10.5" r="5.5"></circle>
+                    <path d="m15 15 4 4" stroke-linecap="round"></path>
+                </svg>
+            </button>
+            <input type="search" name="search" aria-label="Search products"
+                   th:value="${filter != null ? filter.search : ''}" placeholder="Search by name, category or specs...">
+        </form>
+        <nav class="site-nav" th:if="${showNavigation}" aria-label="Store navigation">
+            <a th:if="${signedIn}" th:href="@{/}">Menu</a>
+            <a class="header-cart" th:if="${customer}" th:href="@{/client/cart}"
+               th:with="decimals=${cartTotal != null and cartTotal.stripTrailingZeros().scale() > 0 ? 2 : 0}"
+               th:aria-label="|Cart, ${cartCount ?: 0} items|">
+                <span class="cart-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 4h3l2.5 11h11l2.5-8H6"></path>
+                        <circle cx="9" cy="19" r="1"></circle>
+                        <circle cx="18" cy="19" r="1"></circle>
+                    </svg>
+                    <span class="cart-count" th:if="${cartCount != null and cartCount > 0}" th:text="${cartCount}">0</span>
+                </span>
+                <span th:text="|${#numbers.formatDecimal(cartTotal ?: 0, 1, 'COMMA', decimals, 'POINT')} KGS|">0 KGS</span>
+            </a>
+            <form th:if="${signedIn}" th:action="@{/logout}" method="post">
+                <button class="button button-secondary header-account" type="submit">Sign Out</button>
+            </form>
+            <a class="button button-secondary header-account" th:unless="${signedIn}" th:href="@{/login}">Sign In</a>
+        </nav>
+    </div>
+</header>
+</body>
+</html>

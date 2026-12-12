@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Products | Gridstore')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header(true, false)}"></header>
+<main class="container page stack">
+    <h1>Manage Products</h1>
+    <p class="notice status-error" th:if="${error}" th:text="${error}" role="alert"></p>
+
+    <div class="panel page-heading">
+        <form class="form-row" th:action="@{/admin/products}" method="get" role="search">
+                <input type="search" name="search" th:value="${search}" placeholder="Name, category or specs"
+                   aria-label="Search by brand or model">
+            <button class="button button-secondary" type="submit">Search</button>
+            <a th:if="${!search.isEmpty()}" th:href="@{/admin/products}">Clear Search</a>
+        </form>
+        <form class="form-row" th:action="@{/admin/products/new}" method="get">
+            <label class="form-row">
+                Category
+                <select name="category">
+                    <option th:each="category : ${categories}" th:value="${category.name()}"
+                            th:text="${category.label}"></option>
+                </select>
+            </label>
+            <button class="button" type="submit">Add Product</button>
+        </form>
+    </div>
+
+    <p class="notice" th:if="${products.isEmpty()}"
+       th:text="${search.isEmpty() ? 'No products yet.' : 'No products match your search.'}"></p>
+    <div class="table-scroll" th:unless="${products.isEmpty()}" tabindex="0"
+         role="region" aria-label="Products to manage">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th scope="col">Product</th>
+                <th scope="col">In Stock</th>
+                <th scope="col">Price, KGS</th>
+                <th scope="col">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="product : ${products}">
+                <th scope="row" th:text="${product.brand + ' ' + product.model}"></th>
+                <td>
+                    <span class="stock" th:classappend="${product.stock > 0 ? 'status-success' : 'status-error'}"
+                          th:text="${product.stock}"></span>
+                </td>
+                <td>
+                    <form class="form-row" th:action="@{/admin/products/{id}/price(id=${product.id})}" method="post">
+                        <input type="hidden" name="revision" th:value="${product.revision}">
+                        <input th:if="${!search.isEmpty()}" type="hidden" name="search" th:value="${search}">
+                        <input class="price-input" type="number" name="price" min="0.01" max="9999999999.99"
+                               step="0.01" th:value="${product.price}" aria-label="Price in KGS" required>
+                        <button class="button button-secondary" type="submit">Save Price</button>
+                    </form>
+                </td>
+                <td>
+                    <div class="form-row">
+                        <a class="button button-secondary"
+                           th:href="${search.isEmpty()} ? @{/admin/products/{id}/edit(id=${product.id})}
+                               : @{/admin/products/{id}/edit(id=${product.id},search=${search})}">
+                            Edit Product
+                        </a>
+                        <form th:action="@{/admin/products/{id}/delete(id=${product.id})}" method="post">
+                            <input type="hidden" name="revision" th:value="${product.revision}">
+                            <input th:if="${!search.isEmpty()}" type="hidden" name="search" th:value="${search}">
+                            <button class="button button-danger" type="submit">Delete Product</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

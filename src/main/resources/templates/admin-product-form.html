@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header(true, false)}"></header>
+<main class="container page stack">
+    <div class="page-heading">
+        <h1 th:text="${title}"></h1>
+        <a class="button button-secondary"
+           th:href="${search == null or search.isEmpty()} ? @{/admin/products} : @{/admin/products(search=${search})}">
+            Back to Products
+        </a>
+    </div>
+    <p class="notice status-error" th:if="${error}" th:text="${error}" role="alert"></p>
+
+    <form class="panel stack product-form" th:action="@{${action}}" th:object="${form}" method="post"
+          th:with="categoryName=${form.category == null ? '' : form.category.name()}">
+        <p class="notice status-error" th:if="${#fields.hasErrors('*')}" role="alert"
+           th:text="${#fields.hasErrors('stock') ? 'Enter a whole stock quantity between 0 and 2147483647.' : 'Check the entered values. Use whole numbers for quantities and a valid price in KGS.'}"></p>
+        <input type="hidden" th:field="*{revision}">
+        <input type="hidden" th:field="*{category}">
+        <input th:if="${search != null and !search.isEmpty()}" type="hidden" name="search" th:value="${search}">
+        <p class="muted" th:if="${form.category != null}" th:text="${form.category.slotLabel}"></p>
+
+        <div class="form-grid">
+            <label class="field">Brand <input th:field="*{brand}" required></label>
+            <label class="field">Model <input th:field="*{model}" required></label>
+            <label class="field">
+                Price, KGS
+                <input type="number" min="0.01" max="9999999999.99" step="0.01" th:field="*{price}" required>
+            </label>
+            <label class="field">Stock <input type="number" min="0" max="2147483647" th:field="*{stock}" required></label>
+        </div>
+
+        <label class="field" th:if="${categoryName == 'CPU' or categoryName == 'MOTHERBOARD'}">
+            CPU Socket
+            <input class="technical-text" th:field="*{socket}" required>
+        </label>
+        <label class="field" th:if="${categoryName == 'RAM' or categoryName == 'MOTHERBOARD'}">
+            Memory Type
+            <input class="technical-text" th:field="*{memoryType}" required>
+        </label>
+        <div class="form-grid" th:if="${categoryName == 'MOTHERBOARD'}">
+            <label class="field">
+                Board Form Factor
+                <select class="technical-text" th:field="*{boardFormFactor}">
+                    <option value="">Not specified</option>
+                    <option th:each="format : ${formFactors}" th:value="${format.name()}"
+                            th:text="${format.label}"></option>
+                </select>
+            </label>
+            <label class="field">
+                Memory Slots
+                <input class="technical-text" type="number" min="1" th:field="*{memorySlots}">
+            </label>
+            <label class="field">
+                Maximum Memory, GB
+                <input class="technical-text" type="number" min="1" th:field="*{maxMemoryGb}">
+            </label>
+            <label class="field">
+                Storage Connections
+                <input class="technical-text" th:field="*{storageConnections}" placeholder="SATA, NVMe M.2 2280">
+                <small class="muted">List the supported connectors and M.2 sizes, separated by commas.</small>
+            </label>
+        </div>
+        <div class="form-grid" th:if="${categoryName == 'RAM'}">
+            <label class="field">
+                Kit Capacity, GB
+                <input class="technical-text" type="number" min="1" th:field="*{capacityGb}" required>
+            </label>
+            <label class="field">
+                Number of Modules
+                <input class="technical-text" type="number" min="1" th:field="*{moduleCount}">
+            </label>
+            <label class="field">
+                Rated Speed, MT/s
+                <input class="technical-text" type="number" min="1" th:field="*{ratedSpeed}">
+            </label>
+        </div>
+        <div class="form-grid" th:if="${categoryName == 'GPU'}">
+            <label class="field">
+                Video Memory, GB
+                <input class="technical-text" type="number" min="1" th:field="*{videoMemoryGb}" required>
+            </label>
+            <label class="field">
+                Card Length, mm
+                <input class="technical-text" type="number" min="1" th:field="*{lengthMm}" required>
+            </label>
+            <label class="field">
+                Recommended PSU, W
+                <input class="technical-text" type="number" min="1" th:field="*{recommendedPsuWatts}" required>
+            </label>
+        </div>
+        <div class="form-grid" th:if="${categoryName == 'GPU' or categoryName == 'PSU'}">
+            <label class="field">
+                8-pin Connectors
+                <input class="technical-text" type="number" min="0" th:field="*{eightPinConnectors}" required>
+            </label>
+            <label class="field">
+                16-pin Connectors
+                <input class="technical-text" type="number" min="0" th:field="*{sixteenPinConnectors}" required>
+            </label>
+        </div>
+        <label class="field" th:if="${categoryName == 'PSU'}">
+            Power, W
+            <input class="technical-text" type="number" min="1" th:field="*{watts}" required>
+        </label>
+        <label class="field" th:if="${categoryName == 'PSU' or categoryName == 'CASE'}">
+            PSU Form Factor
+            <input class="technical-text" th:field="*{psuFormFactor}" required>
+        </label>
+        <div class="form-grid" th:if="${categoryName == 'CASE'}">
+            <label class="field">
+                Supported Boards (comma-separated)
+                <input class="technical-text" th:field="*{boardFormFactors}" required>
+            </label>
+            <label class="field">
+                Maximum GPU Length, mm
+                <input class="technical-text" type="number" min="1" th:field="*{maxGpuLengthMm}" required>
+            </label>
+            <label class="field">
+                Maximum Cooler Height, mm
+                <input class="technical-text" type="number" min="1" th:field="*{maxCoolerHeightMm}">
+            </label>
+            <label class="field">
+                Drive Bay Sizes
+                <input class="technical-text" th:field="*{driveBays}" placeholder="2.5-inch, 3.5-inch">
+            </label>
+        </div>
+        <div class="form-grid" th:if="${categoryName == 'COOLER'}">
+            <label class="field">
+                Supported CPU Sockets
+                <input class="technical-text" th:field="*{supportedSockets}" placeholder="AM4, AM5, LGA1700" required>
+                <small class="muted">Separate socket names with commas.</small>
+            </label>
+            <label class="field">
+                Cooler Height, mm
+                <input class="technical-text" type="number" min="1" th:field="*{coolerHeightMm}" required>
+            </label>
+        </div>
+        <div class="form-grid" th:if="${categoryName == 'STORAGE'}">
+            <label class="field">
+                Drive Type
+                <select class="technical-text" th:field="*{driveType}" required>
+                    <option value="">Choose a type</option>
+                    <option value="SSD">SSD</option>
+                    <option value="HDD">HDD</option>
+                </select>
+            </label>
+            <label class="field">
+                Capacity, GB
+                <input class="technical-text" type="number" min="1" th:field="*{capacityGb}" required>
+            </label>
+            <label class="field">
+                Interface
+                <input class="technical-text" th:field="*{driveInterface}" placeholder="PCIe NVMe or SATA" required>
+            </label>
+            <label class="field">
+                Form Factor
+                <input class="technical-text" th:field="*{driveFormFactor}" placeholder="M.2 2280 or 3.5-inch" required>
+            </label>
+        </div>
+        <button class="button" type="submit">Save Product</button>
+    </form>
+</main>
+</body>
+</html>

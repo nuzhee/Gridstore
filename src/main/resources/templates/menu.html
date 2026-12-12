@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header(true, ${role == 'client'})}"></header>
+<main class="container page stack menu-page">
+    <h1 th:text="${title}">Gridstore</h1>
+
+    <nav class="menu-grid" th:if="${role == 'client'}" aria-label="Customer menu">
+        <a class="menu-card menu-card-primary" th:href="@{/catalog}">
+            <span class="menu-card-title">Browse Catalog</span>
+            <span class="menu-card-summary">Find components by category, brand, or price.</span>
+        </a>
+        <a class="menu-card menu-card-primary" th:href="@{/client/build}">
+            <span class="menu-card-title">PC Builder</span>
+            <span class="menu-card-summary">Check component compatibility.</span>
+        </a>
+        <a class="menu-card" th:href="@{/client/cart}" th:with="items=${cartCount ?: 0}">
+            <span class="menu-card-title">View Cart</span>
+            <span class="menu-card-summary" th:text="${items == 0 ? 'Cart is empty' : items + (items == 1 ? ' item' : ' items')}">Cart is empty</span>
+        </a>
+        <a class="menu-card" th:href="@{/client/orders}">
+            <span class="menu-card-title">My Orders</span>
+            <span class="menu-card-summary">Track order status.</span>
+        </a>
+    </nav>
+
+    <nav class="menu-grid" th:if="${role == 'worker'}" aria-label="Employee menu">
+        <a class="menu-card menu-card-primary" th:href="@{/worker/orders}">
+            <span class="menu-card-title">View Orders</span>
+            <span class="menu-card-summary">Review orders and update their status.</span>
+        </a>
+        <a class="menu-card menu-card-primary" th:href="@{/catalog}">
+            <span class="menu-card-title">Browse Catalog</span>
+            <span class="menu-card-summary">Look up components and check stock.</span>
+        </a>
+    </nav>
+
+    <nav class="menu-grid" th:if="${role == 'admin'}" aria-label="Admin menu">
+        <a class="menu-card menu-card-primary" th:href="@{/admin/products}">
+            <span class="menu-card-title">Manage Products</span>
+            <span class="menu-card-summary">Add products, update prices, and manage stock.</span>
+        </a>
+        <a class="menu-card menu-card-primary" th:href="@{/catalog}">
+            <span class="menu-card-title">Browse Catalog</span>
+            <span class="menu-card-summary">See how products appear in the store.</span>
+        </a>
+    </nav>
+</main>
+</body>
+</html>

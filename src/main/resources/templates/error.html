@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Error | Gridstore')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header(false, false)}"></header>
+<main class="container page narrow-page">
+    <div class="panel stack">
+        <h1 th:text="${error}">Something went wrong</h1>
+        <p th:if="${status != null}">Error <span th:text="${status}"></span></p>
+        <a class="button" th:href="@{/catalog}">Back to Catalog</a>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('PC Builder | Gridstore')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header(true, true)}"></header>
+<main class="container page stack">
+    <div class="page-heading">
+        <h1>PC Builder</h1>
+        <a class="button button-secondary" th:href="@{/catalog}">Browse Catalog</a>
+    </div>
+    <p class="notice status-error" th:if="${error}" th:text="${error}" role="alert"></p>
+
+    <form class="builder-layout" id="build-form" th:action="@{/client/build/check}" method="post">
+        <div class="panel stack">
+            <label class="field" th:each="entry : ${choices}" th:with="selected=${build.get(entry.key)}">
+                <span th:text="${entry.key.slotLabel}"></span>
+                <select class="technical-text" name="partIds">
+                    <option value="0"
+                            th:text="${entry.value.isEmpty() ? 'No matching parts' : (compatible and selected == null and !availableChoices.contains(entry.key) ? 'No available matching parts' : 'Choose a part')}">Choose a part</option>
+                    <option th:each="part : ${entry.value}" th:value="${part.id}"
+                            th:with="isSelected=${selected != null and selected.id == part.id}, unavailable=${availableQuantities.get(part.id) == 0}"
+                            th:selected="${isSelected}"
+                            th:disabled="${compatible and unavailable and !isSelected}"
+                            th:text="${part.name + ' | ' + part.specifications
+                                + (part.stock == 0 ? ' | Out of stock' : (unavailable ? ' | Stock already in cart' : ''))
+                                + (incompatibleSelections.contains(part.id) ? ' | Incompatible' : '')}"></option>
+                </select>
+                <small class="muted" th:if="${compatible and entry.value.isEmpty()}">Turn off Show Compatible Only to see all parts.</small>
+            </label>
+            <div class="form-row">
+                <label class="form-row">
+                    <input type="checkbox" name="compatible" value="true" th:checked="${compatible}">
+                    Show Compatible Only
+                </label>
+                <button class="button" id="check-build" type="submit" formnovalidate>Check Build</button>
+            </div>
+            <small class="muted" th:if="${compatible}">Only combinations with an available processor, motherboard and memory kit are shown. To switch platforms, clear the current choices first.</small>
+        </div>
+
+        <section class="panel stack">
+            <h2>Build Summary</h2>
+            <div id="build-result">
+                <div class="stack">
+                    <strong class="price">Total: <span th:text="${build.total}"></span> KGS</strong>
+                    <ul class="notice issue-list status-error" th:unless="${issues.isEmpty()}">
+                        <li class="technical-text" th:each="issue : ${issues}" th:text="${issue}"></li>
+                    </ul>
+                    <p class="notice status-success" th:if="${issues.isEmpty()}">Selected parts can be added to the cart.</p>
+                    <div th:if="${issues.isEmpty()}">
+                        <button class="button" type="submit" th:formaction="@{/client/build/cart}" formnovalidate>Add Build to Cart</button>
+                    </div>
+                </div>
+            </div>
+            <p class="notice" id="build-changed" role="status" hidden>Selection changed. Check Build to update the total and compatibility.</p>
+            <section class="stack" id="ai-chat" aria-labelledby="ai-chat-title">
+                <h2 id="ai-chat-title">Ask AI</h2>
+                <p class="muted" th:unless="${aiConfigured}">AI chat needs a Groq API key on the server.</p>
+                <p class="notice status-error" th:if="${aiError}" th:text="${aiError}" role="alert"></p>
+                <div class="chat-history stack" th:unless="${chatMessages.isEmpty()}" role="log" aria-label="Chat history">
+                    <div class="notice chat-message" th:each="message, turn : ${chatMessages}"
+                         th:classappend="${message.role == 'user'} ? 'chat-user'" th:id="${turn.last} ? 'chat-latest'">
+                        <strong th:text="${message.role == 'user'} ? 'You' : 'Gridstore AI'">You</strong>
+                        <p class="ai-answer" th:text="${message.content}"></p>
+                    </div>
+                </div>
+                <div class="stack" th:if="${aiConfigured}">
+                    <label class="field">
+                        Message
+                        <input type="text" name="question" maxlength="600" required th:value="${aiQuestion}"
+                               placeholder="Write a message">
+                    </label>
+                    <div class="form-row">
+                        <button class="button button-secondary" id="send-message" type="submit" th:formaction="@{/client/build/ask}">Send</button>
+                        <button class="button button-secondary" type="submit" formnovalidate
+                                th:unless="${chatMessages.isEmpty()}" th:formaction="@{/client/build/clear-chat}">Clear chat</button>
+                    </div>
+                </div>
+            </section>
+        </section>
+    </form>
+</main>
+<script>
+    const buildForm = document.getElementById("build-form");
+    buildForm.addEventListener("change", function (event) {
+        if (event.target.name === "compatible" || (event.target.name === "partIds" && buildForm.elements.compatible.checked)) {
+            buildForm.requestSubmit(document.getElementById("check-build"));
+        } else if (event.target.name === "partIds") {
+            document.getElementById("build-result").hidden = true;
+            document.getElementById("build-changed").hidden = false;
+        }
+    });
+    buildForm.addEventListener("keydown", function (event) {
+        if (event.target.name === "question" && event.key === "Enter" && !event.isComposing) {
+            event.preventDefault();
+            buildForm.requestSubmit(document.getElementById("send-message"));
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Order Items | Gridstore')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header(true, false)}"></header>
+<main class="container page stack">
+    <div class="page-heading">
+        <h1>Order #<span th:text="${order.id}"></span></h1>
+        <a class="button button-secondary" th:href="@{/worker/orders}">Back to Orders</a>
+    </div>
+
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Order items">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th scope="col">Product</th>
+                <th scope="col">Quantity</th>
+                <th scope="col">Unit Price, KGS</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${order.items}">
+                <th scope="row" th:text="${item.productName}"></th>
+                <td th:text="${item.quantity}"></td>
+                <td class="price" th:text="${item.unitPrice}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

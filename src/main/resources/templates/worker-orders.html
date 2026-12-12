@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Orders | Gridstore')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header(true, ${not employee})}"></header>
+<main class="container page stack">
+    <h1 th:text="${employee ? 'Orders' : 'My Orders'}">Orders</h1>
+    <p class="notice status-error" th:if="${error}" th:text="${error}" role="alert"></p>
+
+    <p class="notice" th:if="${orders.isEmpty()}">No orders yet.</p>
+
+    <div class="table-scroll" th:unless="${orders.isEmpty()}" tabindex="0" role="region" aria-label="Orders">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th scope="col">Order Number</th>
+                <th scope="col">Created At (Bishkek)</th>
+                <th scope="col">Total, KGS</th>
+                <th scope="col">Status</th>
+                <th scope="col" th:if="${employee}">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="order : ${orders}">
+                <th scope="row" th:text="${order.id}"></th>
+                <td th:text="${order.formattedCreatedAt}"></td>
+                <td class="price" th:text="${order.total}"></td>
+                <td th:text="${order.status}"></td>
+                <td th:if="${employee}">
+                    <div class="form-row">
+                        <a class="button button-secondary" th:href="@{/worker/orders/{id}(id=${order.id})}">View Items</a>
+                        <form th:unless="${order.status == 'COMPLETED'}"
+                              th:action="@{/worker/orders/{id}/status(id=${order.id})}" method="post">
+                            <input type="hidden" name="status" th:value="${order.status}">
+                            <button class="button" type="submit"
+                                    th:text="${order.status == 'NEW' ? 'Start Processing' : 'Complete Order'}"></button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

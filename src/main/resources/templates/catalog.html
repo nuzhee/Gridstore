@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Catalog | Gridstore')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header(${signedIn}, ${customer})}"></header>
+<main class="container page stack">
+    <h1>PC Components</h1>
+    <p class="notice status-error" th:if="${error}" th:text="${error}" role="alert"></p>
+    <p class="notice status-success" th:if="${success}" th:text="${success}" role="status"></p>
+
+    <div class="catalog-layout">
+        <aside class="panel stack">
+            <h2>Filters</h2>
+            <p class="notice status-error" th:if="${filterError}" th:text="${filterError}" role="alert"></p>
+            <form class="stack" th:action="@{/catalog}" th:object="${filter}" method="get">
+                <input th:if="${!filter.search.isEmpty()}" type="hidden" name="search" th:value="*{search}">
+                <label class="field">
+                    Category
+                    <select th:field="*{category}">
+                        <option value="">All categories</option>
+                        <option th:each="category : ${categories}" th:value="${category.name()}"
+                                th:text="${category.label}"></option>
+                    </select>
+                </label>
+                <div class="form-grid">
+                    <label class="field">
+                        Min price, KGS
+                        <input type="number" min="0" step="0.01" th:field="*{minPrice}">
+                    </label>
+                    <label class="field">
+                        Max price, KGS
+                        <input type="number" min="0" step="0.01" th:field="*{maxPrice}">
+                    </label>
+                </div>
+                <label class="form-row">
+                    <input type="checkbox" name="inStock" value="true" th:checked="*{inStock}">
+                    In stock only
+                </label>
+                <label class="field">
+                    Sort by
+                    <select th:field="*{sort}">
+                        <option value="">Default</option>
+                        <option value="PRICE_ASC">Price: low to high</option>
+                        <option value="PRICE_DESC">Price: high to low</option>
+                        <option value="NAME_ASC">Name: A to Z</option>
+                    </select>
+                </label>
+                <button class="button" type="submit">Apply Filters</button>
+                <a th:if="${filterError != null or !activeFilters.isEmpty()}" th:href="@{/catalog}">Clear Filters</a>
+            </form>
+        </aside>
+
+        <section class="stack" aria-label="Products" th:unless="${filterError}">
+            <p class="muted">Products found: <span th:text="${products.size()}"></span></p>
+            <p class="notice" th:if="${products.isEmpty()}">No products found.</p>
+
+            <div class="product-grid">
+                <article class="product-card" th:each="product : ${products}">
+                    <figure class="product-photo">
+                        <img th:src="@{/images/products/{category}.png(category=${product.category.name()})}"
+                             alt="" width="2048" height="2048" loading="lazy">
+                        <figcaption th:text="${product.category.label}"></figcaption>
+                    </figure>
+                    <div class="product-info stack">
+                        <h2 th:text="${product.name}"></h2>
+                        <p class="muted technical-text" th:text="${product.specifications}"></p>
+                        <div class="product-price form-row">
+                            <strong class="price"><span th:text="${product.price}"></span> KGS</strong>
+                            <span class="stock status-success" th:if="${product.stock > 0}">
+                                <span th:text="${product.stock}"></span> in stock
+                            </span>
+                            <span class="stock status-error" th:if="${product.stock == 0}">Out of stock</span>
+                        </div>
+                    </div>
+                    <form class="product-action form-row" th:if="${customer}"
+                          th:action="@{/client/cart/{id}/add(id=${product.id})}" method="post">
+                        <input th:each="entry : ${activeFilters}" type="hidden"
+                               th:name="${entry.key}" th:value="${entry.value}">
+                        <input class="quantity" type="number" name="quantity" value="1" min="1"
+                               th:max="${product.stock}" th:disabled="${product.stock == 0}"
+                               th:aria-label="|Quantity for ${product.name}|" required>
+                        <button class="button" type="submit" th:disabled="${product.stock == 0}">Add to Cart</button>
+                    </form>
+                </article>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

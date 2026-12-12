@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign In | Gridstore')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header(false, false)}"></header>
+<main class="container page narrow-page stack">
+    <h1>Sign In</h1>
+    <p class="notice status-error" th:if="${param.error != null}" role="alert">Invalid username or password.</p>
+    <p class="notice status-success" th:if="${param.logout != null}" role="status">You have signed out.</p>
+
+    <form class="panel stack" th:action="@{/login}" method="post">
+        <label class="field">
+            Username
+            <input type="text" name="username" autocomplete="username" required>
+        </label>
+        <label class="field">
+            Password
+            <input type="password" name="password" autocomplete="current-password" required>
+        </label>
+        <button class="button" type="submit">Sign In</button>
+    </form>
+</main>
+</body>
+</html>

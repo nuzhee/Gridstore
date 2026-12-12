@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Cart | Gridstore')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header(true, true)}"></header>
+<main class="container page stack">
+    <div class="page-heading">
+        <h1>Cart</h1>
+        <div class="form-row">
+            <a class="button button-secondary" th:href="@{/catalog}">Continue Shopping</a>
+            <a class="button button-secondary" th:href="@{/client/orders}">My Orders</a>
+        </div>
+    </div>
+    <p class="notice status-success" th:if="${orderId != null}" role="status">
+        Order #<span th:text="${orderId}"></span> placed.
+    </p>
+    <p class="notice status-error" th:if="${error}" th:text="${error}" role="alert"></p>
+
+    <p class="notice" th:if="${quantities.isEmpty()}">Your cart is empty.</p>
+
+    <div class="table-scroll" th:unless="${products.isEmpty()}" tabindex="0"
+         role="region" aria-label="Cart products">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th scope="col">Product</th>
+                <th scope="col">Unit Price, KGS</th>
+                <th scope="col">Quantity</th>
+                <th scope="col">Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="product : ${products}">
+                <th scope="row" th:text="${product.brand + ' ' + product.model}"></th>
+                <td class="price" th:text="${product.price}"></td>
+                <td>
+                    <form class="form-row" th:action="@{/client/cart/{id}/quantity(id=${product.id})}" method="post">
+                        <input class="quantity" type="number" name="quantity" min="1" th:max="${product.stock}"
+                               th:value="${quantities[product.id]}" th:disabled="${product.stock == 0}"
+                               aria-label="Quantity" required>
+                        <button class="button button-secondary" type="submit" th:disabled="${product.stock == 0}">
+                            Update
+                        </button>
+                    </form>
+                    <p th:if="${quantities[product.id] > product.stock}">
+                        Available now: <span th:text="${product.stock}"></span>
+                    </p>
+                </td>
+                <td>
+                    <form th:action="@{/client/cart/{id}/remove(id=${product.id})}" method="post">
+                        <button class="button button-danger" type="submit">Remove</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <form class="panel form-row" th:each="id : ${unavailableIds}"
+          th:action="@{/client/cart/{id}/remove(id=${id})}" method="post">
+        <span>Product #<span th:text="${id}"></span> is no longer available.</span>
+        <button class="button button-danger" type="submit">Remove</button>
+    </form>
+
+    <div class="panel summary-row" th:unless="${products.isEmpty()}">
+        <strong class="price">Total: <span th:text="${total}"></span> KGS</strong>
+        <form th:if="${checkoutKey != null}" th:action="@{/client/cart/checkout}" method="post">
+            <input type="hidden" name="checkoutKey" th:value="${checkoutKey}">
+            <button class="button" type="submit">Place Order</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>
